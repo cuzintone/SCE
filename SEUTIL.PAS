@@ -8,14 +8,26 @@
         Purpose: Utility functions
         FILENAME: SEUTIL.PAS
 
-*)unit SEUtil;
+*)
+
+unit SEUtil;
 
 interface
 
 function Trim(S: String) : String;
+function UpCaseStr(S : String) : String;
 function LowerCase(S : String) : string;
+function IntToStr(N : Integer) : String;
 
 implementation
+
+function IntToStr(N : Integer) : String;
+var
+ S : String;
+begin
+  Str(N, S);
+  IntToStr := S;
+end;
 
 function Trim(S: String) : String;
 var
@@ -32,6 +44,16 @@ begin
 
   Trim := Copy(S, startPos, endPos - startPos + 1);
 
+end;
+
+function UpCaseStr(S : String) : String;
+var
+  I : Integer;
+
+begin
+  for I := 1 to Length(s) do
+    S[I] := UpCase(S[I]);
+  UpCaseStr := S;
 end;
 
 function LowerCase(S : String) : string;

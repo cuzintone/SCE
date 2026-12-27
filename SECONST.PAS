@@ -20,21 +20,28 @@ interface
 {$IFNDEF SECONST}
 {$DEFINE SECONST}
 {$ENDIF}
+
+
 uses Objects;
 
 type
-  TVersion = record
-    AppName :PString;
+  TVersion = object
+    { AppName :PString; }
     Maj, Min, Patch, Build : longint;
+
   end;
+
+{$I version.inc}
 
 const
   RCSID : String = '$Id: SECONST.PAS 1.0 2015/01/15 21:13:38 tony Exp tony $';
   RCSRev : String = '$Revision: 1.0 $';
   ID : String = 'System Configuration Editor';
   Copyright : String = 'Copyright (C) 2025 AGE Software';
-  sBanner = '%s - v%d.%d.%d Build %06d';
-  VERSION : TVersion = (AppName:@ID;Maj:1;Min:1;Patch:1;Build:2508);
+  sBanner = '%s %d.%d.%d Build %d';
+  sVersion = '%d.%d.%d Build %d';
+  VERSION : TVersion = (Maj:1;Min:1;Patch:1;Build:BuildNumber);
+  HeapSize = 48 * (1024 div 16);
 
   { Command Constants }
 
@@ -46,6 +53,7 @@ const
   cmOptionsSave  = cmOptionsVideo + 1;
   cmOptionsLoad  = cmOptionsSave + 1;
   cmColors       = cmOptionsLoad + 1;
+  cmToggleHeapView = cmColors + 1;
 
   { Help context constants }
 

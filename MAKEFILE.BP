@@ -1,121 +1,153 @@
 #
 #  System Configuration Editor Makefile
-#  Borland Makefile
+#  Borland MAKE (BP 7.x / BPC)
 #
-#
+
 .autodepend
 .swap
 
-!if !$d(TPROOT)
-TPROOT=\BORLAND\BP
+# ------------------------------------------------------------
+# Roots / Tools (override from environment if desired)
+# ------------------------------------------------------------
+!ifndef PROGFLDR
+PROGFLDR=C:\PROJECTS\SCE2
 !endif
 
-!if !$d(ARCTOOL)
-ARCTOOL=\PKZIP
+!ifndef PROGROOT
+PROGROOT=$(PROGFLDR)\SOURCE\SCE
 !endif
 
-!if !$d(CCROOT)
-CCROOT=\BORLAND\TC
+!ifndef TPROOT
+TPROOT=C:\BORLAND\BP
 !endif
 
-#ASM=a86
+!ifndef ARCTOOL
+ARCTOOL=C:\PKZIP
+!endif
+
+!ifndef CCROOT
+CCROOT=C:\BORLAND\TC
+!endif
+
 ARC=$(ARCTOOL)\PKZIP
 ARCOPTIONS=
-#CC=$(CCROOT)\bin\tcc
-PC = $(TPROOT)\bin\bpc
-COPTIONS=-c -ml -wrvl -p -k- -r- -u- -zCCODE -zP -zA -zRCONST -zS -zT -zDDATA -zG -zB
 
-!if $d(NOLOG)
-POPTIONS=-U$(TPROOT)\units -DNOLOG
+PC=$(TPROOT)\BIN\BPC.EXE
+BPCFG=$(TPROOT)\BIN
+LIBP=$(TPROOT)\BIN
+
+# Optional C toolchain (unused unless you add C targets)
+#CC=$(CCROOT)\BIN\TCC.EXE
+!ifndef INCLUDE
+INCLUDE=$(CCROOT)\INCLUDE;.\;
+!endif
+!ifndef LIBS
+LIBS=$(CCROOT)\LIB;\DEV\LIB
+!endif
+
+# ------------------------------------------------------------
+# Output folders (recommended)
+# ------------------------------------------------------------
+BIN=$(PROGROOT)\BIN
+TPUDIR=$(PROGROOT)\TPU
+
+# ------------------------------------------------------------
+# Build options
+#
+# Note: BPC.CFG already contains:
+#   /U...  unit path
+#   /R...  resource path
+# So we ONLY add build-variant switches here.
+# ------------------------------------------------------------
+!ifndef NOLOG
+PDEFS=-DNOLOG
 !else
-POPTIONS=-U$(TPROOT)\units
+PDEFS=
 !endif
 
+#POUT=-E$(BIN)
+#POPTIONS=$(PDEFS) $(POUT) -T$(LIBP)
+POPTIONS=$(PDEFS) /T$(LIBP)
 
-!if !$d(CCONFIG)
-CCONFIG=\projects\sce\ctopas.cfg
-!endif
-
-!if !$d(PCONFIG)
-PCONFIG=$(TPROOT)\bin $(POPTIONS)
-!endif
-
-!if !$d(INCLUDE)
-INCLUDE=\tc\include;.\\
-!endif
-
-!if !$d(LIBS)
-LIBS=\tc\lib;\dev\lib
-!endif
-
-# General make rules
-
+# ------------------------------------------------------------
+# Pattern rules
+# ------------------------------------------------------------
 .pas.tpu:
-  $(PC) $< $? -T$(PCONFIG)
+  $(PC) -T$(BPCFG) $(POPTIONS) $<
 
 .pas.exe:
-  $(PC) $< $? -T$(PCONFIG)                                              
+  @if not exist $(BIN)\NUL md $(BIN)
+  @if not exist $(TPUDIR)\NUL md $(TPUDIR)
+  $(PC) -T$(BPCFG) $(POPTIONS) $<
 
-.c.obj:
-  $(CC) +$(CCONFIG) -I$(INCLUDE) -L$(LIBS) $<
+# ------------------------------------------------------------
+# Project build
+# ------------------------------------------------------------
 
-.cpp.obj:
-  $(CC) +$(CCONFIG) -I$(INCLUDE) -L$(LIBS) $<
+# Ensure required units are built before compiling the program
+se.exe: seconst.tpu tools.tpu sehints.tpu sefiles.tpu sedlgs.tpu seopts.tpu heapview.tpu eventlog.tpu getopt.tpu seutil.tpu seui.tpu se.pas
 
-.asm.obj:
-  $(ASM) $<,$*.obj;
-
-se.exe: seconst.tpu eventlog.tpu getopt.tpu seui.tpu se.pas  
-
+# Explicit unit compile rules (clear + reliable)
 seconst.tpu : seconst.pas
+tools.tpu   : tools.pas
+heapview.tpu: heapview.pas
+eventlog.tpu: eventlog.pas
+getopt.tpu  : getopt.pas
+seutil.tpu  : seutil.pas
+seui.tpu    : seui.pas
+sedlgs.tpu  : sedlgs.pas
+sefiles.tpu : sefiles.pas
+sehints.tpu : sehints.pas
+seopts.tpu  : seopts.pas
 
-seui.tpu : seui.pas
+depend : seconst.tpu tools.tpu heapview.tpu eventlog.tpu getopt.tpu 
+         sedlgs.tpu sefiles.tpu sehints.tpu seopts.tpu seutil.tpu seui.tpu
 
-getopt.tpu : getopt.pas
-
-eventlog.tpu : eventlog.pas
-
-depend : seconst.tpu eventlog.tpu getopt.tpu seui.tpu
-
-#all : seconst.tpu seui.tpu sce.exe
+# ------------------------------------------------------------
+# Packaging
+# ------------------------------------------------------------
 
 distpkg : se.exe
- @if not exist .\dist md .\dist
- @$(ARC) $(ARCOPTIONS) dist\se se.exe *.doc readme.* copying sce.lsm
- @$(ARC) $(ARCOPTIONS) dist\sources se.pas seui.pas eventlog.pas getopt.pas seconst.pas copying makefile.*
+  @if not exist $(PROGFLDR)\DIST\NUL md $(PROGFLDR)\DIST
+  @$(ARC) $(ARCOPTIONS) $(PROGFLDR)\DIST\SE $(BIN)\SE.EXE *.INC *.DOC README.* $(PROGFLDR)\COPYING SCE.LSM
+  @$(ARC) $(ARCOPTIONS) $(PROGFLDR)\DIST\SOURCES MAKEFILE.* *.INC *.PAS $(PROGFLDR)\COPYING
 
 fdpkg : distpkg
-  @if not exist .\fdpkg\nul md .\fdpkg  
-  @if not exist .\fdpkg\appinfo\nul md .\fdpkg\appinfo
-  @if not exist .\fdpkg\edit\nul md .\fdpkg\edit
-  @if not exist .\fdpkg\edit\sce\nul md .\fdpkg\edit\sce
-  @if not exist .\fdpkg\source\nul md .\fdpkg\source
-  @if not exist .\fdpkg\source\sce\nul md .\fdpkg\source\sce
-  @copy sce.lsm .\fdpkg\appinfo
-  @copy se.exe .\fdpkg\edit\sce
-  @copy readme.md .\fdpkg\edit\sce
-  @copy copying .\fdpkg\edit\sce
-  @$(ARC) $(ARCOPTIONS) .\fdpkg\source\sce\sources se.pas seui.pas eventlog.pas getopt.pas seconst.pas copying makefile.bp makefile.tp7
-  @$(ARC) $(ARCOPTIONS) .\dist\sce .\fdpkg\*.* -rp
+  @if not exist $(PROGFLDR)\FDPKG\NUL md $(PROGFLDR)\FDPKG
+  @if not exist $(PROGFLDR)\FDPKG\APPINFO\NUL md $(PROGFLDR)\FDPKG\APPINFO
+  @if not exist $(PROGFLDR)\FDPKG\EDIT\NUL md $(PROGFLDR)\FDPKG\EDIT
+  @if not exist $(PROGFLDR)\FDPKG\EDIT\SCE\NUL md $(PROGFLDR)\FDPKG\EDIT\SCE
+  @if not exist $(PROGFLDR)\FDPKG\SOURCE\NUL md $(PROGFLDR)\FDPKG\SOURCE
+  @if not exist $(PROGFLDR)\FDPKG\SOURCE\SCE\NUL md $(PROGFLDR)\FDPKG\SOURCE\SCE
+
+  @copy SCE.LSM $(PROGFLDR)\FDPKG\APPINFO
+  @copy $(BIN)\SE.EXE $(PROGFLDR)\FDPKG\EDIT\SCE
+  @copy README.MD $(PROGFLDR)\FDPKG\EDIT\SCE
+  @copy COPYING $(PROGFLDR)\FDPKG\EDIT\SCE
+
+  @$(ARC) $(ARCOPTIONS) $(PROGFLDR)\FDPKG\SOURCE\SCE\SOURCES SE.PAS SEUI.PAS EVENTLOG.PAS GETOPT.PAS HEAPVIEW.PAS SECONST.PAS SEUTIL.PAS TOOLS.PAS COPYING MAKEFILE.*
+  @$(ARC) $(ARCOPTIONS) $(PROGROOT)\DIST\SCE $(PROGROOT)\FDPKG\*.* -RP
+
+# ------------------------------------------------------------
+# Cleanup targets
+# ------------------------------------------------------------
 
 release : fdpkg
- @if exist *.map del *.map > nul
- @if exist *.tpu del *.tpu > nul
- @if exist *.tpp del *.tpp > nul
- @if exist *.exe del *.exe > nul
- @if exist *.bak del *.bak > nul
- @if exist *.log del *.log > nul
- @deltree /y fdpkg
+  @if exist *.MAP del *.MAP > nul
+  @if exist *.TPU del *.TPU > nul
+  @if exist *.TPP del *.TPP > nul
+  @if exist *.EXE del *.EXE > nul
+  @if exist *.BAK del *.BAK > nul
+  @if exist *.LOG del *.LOG > nul
 
- 
 clean :
- @echo Performing cleanup...please wait...
- @deltree /y dist
- @deltree /y fdpkg
- @if exist *.map del *.map > nul
- @if exist *.tpu del *.tpu > nul
- @if exist *.tpp del *.tpp > nul
- @if exist *.exe del *.exe > nul
- @if exist *.bak del *.bak > nul
- @if exist *.log del *.log > nul
-
+  @echo Performing cleanup...please wait...
+  @if exist $(PROGROOT)\DIST\NUL deltree /y $(PROGROOT)\DIST
+  @if exist $(PROGROOT)\FDPKG\NUL deltree /y $(PROGROOT)\FDPKG
+  @if exist $(BIN)\SE.EXE deltree /y $(BIN) > nul
+  @if exist *.MAP del *.MAP > nul
+  @if exist *.TPU del *.TPU > nul
+  @if exist *.TPP del *.TPP > nul
+  @if exist *.EXE del *.EXE > nul
+  @if exist *.BAK del *.BAK > nul
+  @if exist *.LOG del *.LOG > nul
