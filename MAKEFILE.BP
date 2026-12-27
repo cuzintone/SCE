@@ -85,7 +85,7 @@ POPTIONS=$(PDEFS) /T$(LIBP)
 # ------------------------------------------------------------
 
 # Ensure required units are built before compiling the program
-se.exe: seconst.tpu tools.tpu sehints.tpu sefiles.tpu sedlgs.tpu seopts.tpu heapview.tpu eventlog.tpu getopt.tpu seutil.tpu seui.tpu se.pas
+se.exe: seconst.tpu seutil.tpu getopt.tpu tools.tpu sehints.tpu sefiles.tpu sedlgs.tpu seopts.tpu heapview.tpu eventlog.tpu seui.tpu se.pas
 
 # Explicit unit compile rules (clear + reliable)
 seconst.tpu : seconst.pas
@@ -100,8 +100,8 @@ sefiles.tpu : sefiles.pas
 sehints.tpu : sehints.pas
 seopts.tpu  : seopts.pas
 
-depend : seconst.tpu tools.tpu heapview.tpu eventlog.tpu getopt.tpu 
-         sedlgs.tpu sefiles.tpu sehints.tpu seopts.tpu seutil.tpu seui.tpu
+depend : seutil.tpu seconst.tpu tools.tpu heapview.tpu eventlog.tpu getopt.tpu 
+         sedlgs.tpu sefiles.tpu sehints.tpu seopts.tpu seui.tpu
 
 # ------------------------------------------------------------
 # Packaging
