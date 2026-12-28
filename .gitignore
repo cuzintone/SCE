@@ -1,7 +1,27 @@
-# Ignore backup files
-*.bak
 
-# Ignore TPU files
-*.tpu
-*.tpp
+# Editor backup files
+*.[Bb][Aa][Kk]
 
+# Borland Pascal compiled units
+*.[Tt][Pp][Uu]
+*.[Tt][Pp][Pp]
+
+# Compiled executables
+*.[Ee][Xx][Ee]
+
+# Linker output
+*.[Oo][Bb][Jj]
+*.[Mm][Aa][Pp]
+
+# Runtime and diagnostic logs
+*.[Ll][Oo][Gg]
+EVENTLOG.TXT
+
+# Generated build directories
+/BIN/
+/SOURCE/SCE/BIN/
+/SOURCE/SCE/TPU/
+
+# Windows filesystem artifacts
+Thumbs.db
+desktop.ini
