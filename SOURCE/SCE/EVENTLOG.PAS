@@ -63,7 +63,7 @@ begin
   GetTime(h, min, sec, hund);
   Str(y,TempStr);
   S := TempStr+'/'+LeadingZero(m) + '/' + LeadingZero(d)+ ' '
-    +LeadingZero(h) + ':' + LeadingZero(m) + ':' + LeadingZero(sec);
+    +LeadingZero(h) + ':' + LeadingZero(min) + ':' + LeadingZero(sec);
 
   GetDateTimeStr := S;
 end;
