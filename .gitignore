@@ -21,6 +21,7 @@ EVENTLOG.TXT
 /BIN/
 /SOURCE/SCE/BIN/
 /SOURCE/SCE/TPU/
+/SOURCE/SCE/LOG/
 
 # Windows filesystem artifacts
 Thumbs.db

@@ -1,153 +1,15 @@
 #
-#  System Configuration Editor Makefile
-#  Borland MAKE (BP 7.x / BPC)
+# System Configuration Editor
+# Borland Pascal 7.x
+# Borland MAKE 3.6
 #
-
-.autodepend
-.swap
-
-# ------------------------------------------------------------
-# Roots / Tools (override from environment if desired)
-# ------------------------------------------------------------
-!ifndef PROGFLDR
-PROGFLDR=C:\PROJECTS\SCE2
-!endif
-
-!ifndef PROGROOT
-PROGROOT=$(PROGFLDR)\SOURCE\SCE
-!endif
 
 !ifndef TPROOT
 TPROOT=C:\BORLAND\BP
 !endif
 
-!ifndef ARCTOOL
-ARCTOOL=C:\PKZIP
-!endif
-
-!ifndef CCROOT
-CCROOT=C:\BORLAND\TC
-!endif
-
-ARC=$(ARCTOOL)\PKZIP
-ARCOPTIONS=
-
 PC=$(TPROOT)\BIN\BPC.EXE
-BPCFG=$(TPROOT)\BIN
-LIBP=$(TPROOT)\BIN
+PCOPTIONS=-CD
+COMPILER=BP
 
-# Optional C toolchain (unused unless you add C targets)
-#CC=$(CCROOT)\BIN\TCC.EXE
-!ifndef INCLUDE
-INCLUDE=$(CCROOT)\INCLUDE;.\;
-!endif
-!ifndef LIBS
-LIBS=$(CCROOT)\LIB;\DEV\LIB
-!endif
-
-# ------------------------------------------------------------
-# Output folders (recommended)
-# ------------------------------------------------------------
-BIN=$(PROGROOT)\BIN
-TPUDIR=$(PROGROOT)\TPU
-
-# ------------------------------------------------------------
-# Build options
-#
-# Note: BPC.CFG already contains:
-#   /U...  unit path
-#   /R...  resource path
-# So we ONLY add build-variant switches here.
-# ------------------------------------------------------------
-!ifndef NOLOG
-PDEFS=-DNOLOG
-!else
-PDEFS=
-!endif
-
-#POUT=-E$(BIN)
-#POPTIONS=$(PDEFS) $(POUT) -T$(LIBP)
-POPTIONS=$(PDEFS) /T$(LIBP)
-
-# ------------------------------------------------------------
-# Pattern rules
-# ------------------------------------------------------------
-.pas.tpu:
-  $(PC) -T$(BPCFG) $(POPTIONS) $<
-
-.pas.exe:
-  @if not exist $(BIN)\NUL md $(BIN)
-  @if not exist $(TPUDIR)\NUL md $(TPUDIR)
-  $(PC) -T$(BPCFG) $(POPTIONS) $<
-
-# ------------------------------------------------------------
-# Project build
-# ------------------------------------------------------------
-
-# Ensure required units are built before compiling the program
-se.exe: seconst.tpu seutil.tpu getopt.tpu tools.tpu sehints.tpu sefiles.tpu sedlgs.tpu seopts.tpu heapview.tpu eventlog.tpu seui.tpu se.pas
-
-# Explicit unit compile rules (clear + reliable)
-seconst.tpu : seconst.pas
-tools.tpu   : tools.pas
-heapview.tpu: heapview.pas
-eventlog.tpu: eventlog.pas
-getopt.tpu  : getopt.pas
-seutil.tpu  : seutil.pas
-seui.tpu    : seui.pas
-sedlgs.tpu  : sedlgs.pas
-sefiles.tpu : sefiles.pas
-sehints.tpu : sehints.pas
-seopts.tpu  : seopts.pas
-
-depend : seutil.tpu seconst.tpu tools.tpu heapview.tpu eventlog.tpu getopt.tpu 
-         sedlgs.tpu sefiles.tpu sehints.tpu seopts.tpu seui.tpu
-
-# ------------------------------------------------------------
-# Packaging
-# ------------------------------------------------------------
-
-distpkg : se.exe
-  @if not exist $(PROGFLDR)\DIST\NUL md $(PROGFLDR)\DIST
-  @$(ARC) $(ARCOPTIONS) $(PROGFLDR)\DIST\SE $(BIN)\SE.EXE *.INC *.DOC README.* $(PROGFLDR)\COPYING SCE.LSM
-  @$(ARC) $(ARCOPTIONS) $(PROGFLDR)\DIST\SOURCES MAKEFILE.* *.INC *.PAS $(PROGFLDR)\COPYING
-
-fdpkg : distpkg
-  @if not exist $(PROGFLDR)\FDPKG\NUL md $(PROGFLDR)\FDPKG
-  @if not exist $(PROGFLDR)\FDPKG\APPINFO\NUL md $(PROGFLDR)\FDPKG\APPINFO
-  @if not exist $(PROGFLDR)\FDPKG\EDIT\NUL md $(PROGFLDR)\FDPKG\EDIT
-  @if not exist $(PROGFLDR)\FDPKG\EDIT\SCE\NUL md $(PROGFLDR)\FDPKG\EDIT\SCE
-  @if not exist $(PROGFLDR)\FDPKG\SOURCE\NUL md $(PROGFLDR)\FDPKG\SOURCE
-  @if not exist $(PROGFLDR)\FDPKG\SOURCE\SCE\NUL md $(PROGFLDR)\FDPKG\SOURCE\SCE
-
-  @copy SCE.LSM $(PROGFLDR)\FDPKG\APPINFO
-  @copy $(BIN)\SE.EXE $(PROGFLDR)\FDPKG\EDIT\SCE
-  @copy README.MD $(PROGFLDR)\FDPKG\EDIT\SCE
-  @copy COPYING $(PROGFLDR)\FDPKG\EDIT\SCE
-
-  @$(ARC) $(ARCOPTIONS) $(PROGFLDR)\FDPKG\SOURCE\SCE\SOURCES SE.PAS SEUI.PAS EVENTLOG.PAS GETOPT.PAS HEAPVIEW.PAS SECONST.PAS SEUTIL.PAS TOOLS.PAS COPYING MAKEFILE.*
-  @$(ARC) $(ARCOPTIONS) $(PROGROOT)\DIST\SCE $(PROGROOT)\FDPKG\*.* -RP
-
-# ------------------------------------------------------------
-# Cleanup targets
-# ------------------------------------------------------------
-
-release : fdpkg
-  @if exist *.MAP del *.MAP > nul
-  @if exist *.TPU del *.TPU > nul
-  @if exist *.TPP del *.TPP > nul
-  @if exist *.EXE del *.EXE > nul
-  @if exist *.BAK del *.BAK > nul
-  @if exist *.LOG del *.LOG > nul
-
-clean :
-  @echo Performing cleanup...please wait...
-  @if exist $(PROGROOT)\DIST\NUL deltree /y $(PROGROOT)\DIST
-  @if exist $(PROGROOT)\FDPKG\NUL deltree /y $(PROGROOT)\FDPKG
-  @if exist $(BIN)\SE.EXE deltree /y $(BIN) > nul
-  @if exist *.MAP del *.MAP > nul
-  @if exist *.TPU del *.TPU > nul
-  @if exist *.TPP del *.TPP > nul
-  @if exist *.EXE del *.EXE > nul
-  @if exist *.BAK del *.BAK > nul
-  @if exist *.LOG del *.LOG > nul
+!include COMMON.MAK
