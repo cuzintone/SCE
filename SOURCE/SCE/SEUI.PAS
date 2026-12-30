@@ -56,8 +56,7 @@ end;
 
 procedure TSCApp.AdjustCommands;
 begin
-  SetCmdState([cmOpen, cmSave, cmSaveAs, cmCut, cmCopy, cmPaste, cmClear,
-    cmUndo, cmPrint, cmClose, cmFind, cmReplace, cmSearchAgain], WinNum > 0);
+ EnableCommands([cmOpen]);
 end;
 
 destructor TSCApp.Done;
