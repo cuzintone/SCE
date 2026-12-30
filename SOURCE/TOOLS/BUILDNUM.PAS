@@ -31,7 +31,7 @@ type
     function Current: LongInt;
     function Increment: LongInt;
     procedure Store(var S: TStream); virtual;
-    procedure Load(var S: TStream); virtual;
+    constructor Load(var S: TStream);
     procedure WriteInclude(const FileName: string);
   end;
 
@@ -48,6 +48,15 @@ procedure RegisterBuildNumber;
 implementation
 
 {------------------------------------------------------------}
+function LeadingZero(N: Word): String;
+var
+  S: String;
+begin
+  Str(N, S);
+  if N < 10 then
+    S := '0' + S;
+  LeadingZero := S;
+end;
 
 constructor TBuildNumber.Init;
 begin
@@ -90,8 +99,9 @@ begin
   S.Write(FMin, SizeOf(FMin));
 end;
 
-procedure TBuildNumber.Load(var S: TStream);
+constructor TBuildNumber.Load(var S: TStream);
 begin
+  inherited Init;
   S.Read(FBuildNum, SizeOf(FBuildNum));
   S.Read(FYear, SizeOf(FYear));
   S.Read(FMonth, SizeOf(FMonth));
@@ -100,19 +110,29 @@ begin
   S.Read(FMin, SizeOf(FMin));
 end;
 
-procedure TBuildNumber.WriteInclude(const FileName: string);
+procedure TBuildNumber.WriteInclude(
+  const FileName: string);
 var
   F: Text;
 begin
   Assign(F, FileName);
   Rewrite(F);
-  Writeln(F, '{ version.inc - auto-generated, do not edit manually }');
+
+  Writeln(F,
+    '{ version.inc - auto-generated, do not edit manually }');
+
   Writeln(F, 'const');
   Writeln(F, '  BuildNumber = ', FBuildNum, ';');
+
   Writeln(F, '  BuildDate   = ''',
-          FYear:4, '-', FMonth:2, '-', FDay:2, ''';');
+    FYear:4, '-',
+    LeadingZero(FMonth), '-',
+    LeadingZero(FDay), ''';');
+
   Writeln(F, '  BuildTime   = ''',
-          FHour:2, ':', FMin:2, ''';');
+    LeadingZero(FHour), ':',
+    LeadingZero(FMin), ''';');
+
   Close(F);
 end;
 
