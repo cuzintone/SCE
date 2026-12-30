@@ -25,6 +25,17 @@ DISTDIR=$(PROGFLDR)\DIST
 FDPKGDIR=$(PROGFLDR)\FDPKG
 
 # ------------------------------------------------------------
+# Distribution tools
+# ------------------------------------------------------------
+
+!ifndef ARCTOOL
+ARCTOOL=C:\PKZIP
+!endif
+
+ARC=$(ARCTOOL)\PKZIP.EXE
+ARCOPTIONS=
+
+# ------------------------------------------------------------
 # Compiler output directories
 # ------------------------------------------------------------
 
@@ -48,6 +59,19 @@ LOGOPTS=$(PCOPTIONS) $(PCONFIG) -E$(LOGDIR)
 
 SRC=SE.PAS
 EXE=SE.EXE
+
+# ------------------------------------------------------------
+# Distribution source files
+# ------------------------------------------------------------
+
+PKGSRC=SE.PAS SECONST.PAS SEUTIL.PAS GETOPT.PAS \
+       TOOLS.PAS HEAPVIEW.PAS EVENTLOG.PAS \
+       SEUI.PAS SEDLGS.PAS SEFILES.PAS \
+       SEHINTS.PAS SEOPTS.PAS
+
+PKGBLD=MAKEFILE.BP MAKEFILE.TP7 COMMON.MAK VERSION.INC
+
+PKGDOC=$(PROGFLDR)\README.MD $(PROGFLDR)\COPYING
 
 # ------------------------------------------------------------
 # Default build
@@ -91,6 +115,75 @@ logbuild: directories
 # ------------------------------------------------------------
 
 depend: all
+
+
+# ------------------------------------------------------------
+# Standard distribution package
+# ------------------------------------------------------------
+
+# ------------------------------------------------------------
+# Standard distribution package
+# ------------------------------------------------------------
+
+distpkg: all
+  @echo Creating distribution archives...
+  @if not exist $(DISTDIR)\NUL md $(DISTDIR)
+  @if exist $(DISTDIR)\SE.ZIP del $(DISTDIR)\SE.ZIP
+  @if exist $(DISTDIR)\SOURCES.ZIP del $(DISTDIR)\SOURCES.ZIP
+  $(ARC) $(ARCOPTIONS) $(DISTDIR)\SE.ZIP $(BIN)\$(EXE)
+  $(ARC) $(ARCOPTIONS) $(DISTDIR)\SE.ZIP $(PKGDOC) SCE.LSM
+  $(ARC) $(ARCOPTIONS) $(DISTDIR)\SOURCES.ZIP $(PKGSRC1)
+  $(ARC) $(ARCOPTIONS) $(DISTDIR)\SOURCES.ZIP $(PKGSRC2)
+  $(ARC) $(ARCOPTIONS) $(DISTDIR)\SOURCES.ZIP $(PKGSRC3)
+  $(ARC) $(ARCOPTIONS) $(DISTDIR)\SOURCES.ZIP $(PKGBLD)
+  $(ARC) $(ARCOPTIONS) $(DISTDIR)\SOURCES.ZIP $(PKGDOC)
+
+# ------------------------------------------------------------
+# FreeDOS package directories
+# ------------------------------------------------------------
+
+fddirs:
+  @if not exist $(FDPKGDIR)\NUL md $(FDPKGDIR)
+  @if not exist $(FDPKGDIR)\APPINFO\NUL md $(FDPKGDIR)\APPINFO
+  @if not exist $(FDPKGDIR)\EDIT\NUL md $(FDPKGDIR)\EDIT
+  @if not exist $(FDPKGDIR)\EDIT\SCE\NUL md $(FDPKGDIR)\EDIT\SCE
+  @if not exist $(FDPKGDIR)\SOURCE\NUL md $(FDPKGDIR)\SOURCE
+  @if not exist $(FDPKGDIR)\SOURCE\SCE\NUL md $(FDPKGDIR)\SOURCE\SCE
+
+# ------------------------------------------------------------
+# FreeDOS distribution package
+# ------------------------------------------------------------
+
+fdpkg: distpkg fddirs
+  @echo Creating FreeDOS package...
+  @copy SCE.LSM $(FDPKGDIR)\APPINFO > nul
+  @copy $(BIN)\$(EXE) $(FDPKGDIR)\EDIT\SCE > nul
+  @copy $(PROGFLDR)\README.MD $(FDPKGDIR)\EDIT\SCE > nul
+  @copy $(PROGFLDR)\COPYING $(FDPKGDIR)\EDIT\SCE > nul
+  @copy $(DISTDIR)\SOURCES.ZIP $(FDPKGDIR)\SOURCE\SCE > nul
+  @if exist $(DISTDIR)\SCE.ZIP del $(DISTDIR)\SCE.ZIP
+  cd $(FDPKGDIR)
+  $(ARC) $(ARCOPTIONS) $(DISTDIR)\SCE.ZIP *.* -RP
+  cd $(PROGROOT)
+
+# ------------------------------------------------------------
+# Complete release
+# ------------------------------------------------------------
+
+release: build fdpkg
+
+# ------------------------------------------------------------
+# Distribution cleanup
+# ------------------------------------------------------------
+
+distclean:
+  @echo Cleaning distribution output...
+  @if exist $(DISTDIR)\SE.ZIP del $(DISTDIR)\SE.ZIP
+  @if exist $(DISTDIR)\SOURCES.ZIP del $(DISTDIR)\SOURCES.ZIP
+  @if exist $(DISTDIR)\SCE.ZIP del $(DISTDIR)\SCE.ZIP
+  @if exist $(FDPKGDIR)\NUL deltree /y $(FDPKGDIR)
+  @echo Distribution cleanup complete.
+
 
 # ------------------------------------------------------------
 # Compiler cleanup
