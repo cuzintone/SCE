@@ -54,6 +54,13 @@ PRODOPTS=$(PCOPTIONS) $(PCONFIG) -DNOLOG -E$(TPUDIR)
 LOGOPTS=$(PCOPTIONS) $(PCONFIG) -E$(LOGDIR)
 
 # ------------------------------------------------------------
+# Build number generator
+# ------------------------------------------------------------
+
+BUILDGEN=$(TOOLDIR)\BUILDGEN.EXE
+VERSION=$(PROGROOT)\VERSION.INC
+
+# ------------------------------------------------------------
 # Application
 # ------------------------------------------------------------
 
@@ -62,12 +69,13 @@ EXE=SE.EXE
 
 # ------------------------------------------------------------
 # Distribution source files
+#
+# Split into groups to avoid DOS command-line length limits.
 # ------------------------------------------------------------
 
-PKGSRC=SE.PAS SECONST.PAS SEUTIL.PAS GETOPT.PAS \
-       TOOLS.PAS HEAPVIEW.PAS EVENTLOG.PAS \
-       SEUI.PAS SEDLGS.PAS SEFILES.PAS \
-       SEHINTS.PAS SEOPTS.PAS
+PKGSRC1=SE.PAS SECONST.PAS SEUTIL.PAS GETOPT.PAS
+PKGSRC2=TOOLS.PAS HEAPVIEW.PAS EVENTLOG.PAS SEUI.PAS
+PKGSRC3=SEDLGS.PAS SEFILES.PAS SEHINTS.PAS SEOPTS.PAS
 
 PKGBLD=MAKEFILE.BP MAKEFILE.TP7 COMMON.MAK VERSION.INC
 
@@ -116,16 +124,31 @@ logbuild: directories
 
 depend: all
 
+# ------------------------------------------------------------
+# Build information
+# ------------------------------------------------------------
+
+buildgen:
+  cd $(TOOLDIR)
+  $(PC) -B $(PCOPTIONS) $(PCONFIG) BUILDGEN.PAS
+  cd $(PROGROOT)
+
+buildnum: buildgen
+  cd $(TOOLDIR)
+  $(BUILDGEN) -new
+  @copy VERSION.INC $(VERSION) > nul
+  cd $(PROGROOT)
 
 # ------------------------------------------------------------
 # Standard distribution package
 # ------------------------------------------------------------
 
-# ------------------------------------------------------------
-# Standard distribution package
-# ------------------------------------------------------------
+distpkg: all stdpack
 
-distpkg: all
+# Package the existing production executable and source.
+# Does not invoke the compiler.
+
+stdpack:
   @echo Creating distribution archives...
   @if not exist $(DISTDIR)\NUL md $(DISTDIR)
   @if exist $(DISTDIR)\SE.ZIP del $(DISTDIR)\SE.ZIP
@@ -154,7 +177,12 @@ fddirs:
 # FreeDOS distribution package
 # ------------------------------------------------------------
 
-fdpkg: distpkg fddirs
+fdpkg: distpkg fdpack
+
+# Package existing distribution files.
+# Does not invoke the compiler.
+
+fdpack: fddirs
   @echo Creating FreeDOS package...
   @copy SCE.LSM $(FDPKGDIR)\APPINFO > nul
   @copy $(BIN)\$(EXE) $(FDPKGDIR)\EDIT\SCE > nul
@@ -168,9 +196,11 @@ fdpkg: distpkg fddirs
 
 # ------------------------------------------------------------
 # Complete release
+#
+# Generate build information, rebuild once and package.
 # ------------------------------------------------------------
 
-release: build fdpkg
+release: buildnum build stdpack fdpack
 
 # ------------------------------------------------------------
 # Distribution cleanup
@@ -183,7 +213,6 @@ distclean:
   @if exist $(DISTDIR)\SCE.ZIP del $(DISTDIR)\SCE.ZIP
   @if exist $(FDPKGDIR)\NUL deltree /y $(FDPKGDIR)
   @echo Distribution cleanup complete.
-
 
 # ------------------------------------------------------------
 # Compiler cleanup
