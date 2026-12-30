@@ -1,5 +1,5 @@
 { version.inc - auto-generated, do not edit manually }
 const
-  BuildNumber = 251113034;
-  BuildDate   = '2025-11-13';
-  BuildTime   = ' 1: 9';
+  BuildNumber = 261230426;
+  BuildDate   = '2026-12-30';
+  BuildTime   = '14:13';
