@@ -283,22 +283,39 @@ begin
   if Length(P) <> 0 then OpenEditor(FExpand(P), False, True);
 end;
 
-function TSCApp.OpenEditor(theFile: FNameStr; isClip, Visible: Boolean): PEditWindow;
+
+function TSCApp.OpenEditor(theFile: FNameStr;
+  isClip, Visible: Boolean): PEditWindow;
 var
-  P: PWindow;
+  P: PEditWindow;
   R: TRect;
 begin
+  OpenEditor := nil;
+
   DeskTop^.GetExtent(R);
+
   if isClip then
     P := New(PEditWindow, Init(R, '', wnNoNumber))
   else
     P := New(PEditWindow, Init(R, theFile, WinNum));
 
+  if P = nil then
+  begin
+    OutOfMemory;
+    Exit;
+  end;
+
   if not Visible then P^.Hide;
 
-  OpenEditor := PEditWindow(Application^.InsertWindow(P));
-  if not isClip then Inc(WinNum);
+  P := PEditWindow(InsertWindow(P));
+
+  if P <> nil then
+  begin
+    if not isClip then Inc(WinNum);
+    OpenEditor := P;
+  end;
 end;
+
 
 procedure TSCApp.OutOfMemory;
 begin
